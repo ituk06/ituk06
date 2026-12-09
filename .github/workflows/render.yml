@@ -1,0 +1,36 @@
+name: render
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["gen/**", ".github/workflows/render.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r gen/requirements.txt
+      - run: python gen/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: commit
+        env:
+          GIT_AUTHOR_NAME: Ituk
+          GIT_AUTHOR_EMAIL: 125300866+ituk06@users.noreply.github.com
+          GIT_COMMITTER_NAME: Ituk
+          GIT_COMMITTER_EMAIL: 125300866+ituk06@users.noreply.github.com
+        run: |
+          git config user.name "Ituk"
+          git config user.email "125300866+ituk06@users.noreply.github.com"
+          git add assets README.md
+          git diff --cached --quiet || { git commit -m "S-06: refresh screens"; git push; }
