@@ -49,7 +49,7 @@ ZINE = {
     "card-PrivezKo-Bot": [(29, 3.9, "HAULING", 0.05, 15, .6)],
     "card-2048_cursed_edition": [(27, 3.9, "DEMOLITION", -0.03, 21, .56)],
     "card-avrora-input-macos": [(24, 3.9, "BRICK BY BRICK", 0.04, 8, .54)],
-    "stats": [(9, 10.55, "WORK IN PROGRESS", -0.025, 17, .66)],
+    "stats": [(24, 4.3, "WORK IN PROGRESS", -0.025, 17, .66)],
 }
 
 
@@ -720,29 +720,53 @@ def build_stats(D):
     s = Screen(COLS, ROWS)
     c = []
     cal = D["cal"]
-    first = dt.date.fromisoformat(cal[0][0])
-    off = (first.weekday() + 1) % 7
-    weeks = (len(cal) + off + 6) // 7
-    GLY = {0: ("·", "dim"), 1: ("░", "fg"), 2: ("▒", "fg"), 3: ("▓", "fg"), 4: ("█", "hot")}
-    hx, hy = 7, 3
-    c.append(s.window(0, 0, 65, 14, "ACTIVITY · 52 WEEKS", [], active=True))
-    for i, name in enumerate(["Mon", "Wed", "Fri"]):
-        c.append(s.text(2, hy + 1 + i * 2, "{d:" + name + "}"))
+    c.append(s.window(0, 0, 65, 14, f"ACTIVITY · BY DAY · {len(cal)} DAYS", [], active=True))
+    # один столбик = один день, высота = число contributions за этот день
+    x0c, x1c = 5.6, 63.4
+    top, base = 2.3, 9.6
+    n_days = len(cal)
+    px0, px1 = s.X(x0c), s.X(x1c)
+    step = (px1 - px0) / n_days
+    bw = max(1.0, step * .78)
+    ybase, ytop = s.Y(base), s.Y(top)
+    ph = ybase - ytop
+    max_n = max([n for *_, n in cal] + [1])
+    g = []
+    s.chars.update("JanFebMarAprMayJunJulAugSepOctNovDec0123456789")
+    # сетка и шкала по вертикали
+    ticks = sorted({0, round(max_n / 2), max_n})
+    for v in ticks:
+        y = ybase - ph * v / max_n
+        if v:
+            g.append(f'<line x1="{px0:.1f}" y1="{y:.1f}" x2="{px1:.1f}" y2="{y:.1f}" stroke="{P["grid"]}" stroke-width=".6" opacity=".28" stroke-dasharray="2 4"/>')
+            g.append(f'<text class="t dim" xml:space="preserve" text-anchor="end" x="{px0 - 5:.1f}" y="{y + 5:.1f}" style="font-size:12px">{v}</text>')
+    g.append(f'<line x1="{px0:.1f}" y1="{ybase:.1f}" x2="{px1:.1f}" y2="{ybase:.1f}" stroke="{P["dim"]}" stroke-width="1"/>')
+    # подписи месяцев
     months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
     last_m = None
-    cols_el = [[] for _ in range(weeks)]
     for i, (d, lvl, n) in enumerate(cal):
-        wk, wd = divmod(i + off, 7)
         date = dt.date.fromisoformat(d)
-        if wd == 0 and date.month != last_m and wk < weeks - 2:
-            c.append(s.text(hx + wk, hy - 1, "{d:" + months[date.month - 1] + "}"))
+        if date.month != last_m:
             last_m = date.month
-        ch, cl = GLY[lvl]
-        cols_el[wk].append(s.text(hx + wk, hy + wd, [(ch, cl)]))
-    for wk, els in enumerate(cols_el):
-        c.append(anim("".join(els), .15 + wk * .018))
-    c.append(s.text(hx, hy + 9, "{d:less} · ░ ▒ ▓ {h:█} {d:more}"))
-    c.append(s.text(hx + 30, hy + 9, f"{{h:{D['total']}}} {{d:contributions this year}}"))
+            if i > 0:
+                x = px0 + i * step
+                g.append(f'<line x1="{x:.1f}" y1="{ytop - 4:.1f}" x2="{x:.1f}" y2="{ybase:.1f}" stroke="{P["grid"]}" stroke-width=".5" opacity=".22"/>')
+            if i < n_days - 12:
+                x = px0 + i * step + 3
+                g.append(f'<text class="t dim" xml:space="preserve" x="{x:.1f}" y="{ybase + 16:.1f}" style="font-size:13px">{months[date.month - 1]}</text>')
+    # столбики по дням
+    for i, (d, lvl, n) in enumerate(cal):
+        x = px0 + i * step + (step - bw) / 2
+        if n == 0:
+            g.append(f'<rect x="{x:.2f}" y="{ybase - 1.4:.1f}" width="{bw:.2f}" height="1.4" fill="{P["dim"]}" opacity=".35"/>')
+            continue
+        h = max(3.0, ph * n / max_n)
+        col = P["hot"] if n >= max_n * .5 else P["fg"]
+        delay = .15 + i / n_days * .9
+        g.append(f'<rect class="a" style="animation-delay:{delay:.2f}s" x="{x:.2f}" y="{ybase - h:.2f}" width="{bw:.2f}" height="{h:.2f}" fill="{col}"/>')
+    c.append("".join(g))
+    c.append(s.text(x0c, 11.3, "{d:one bar = one day}"))
+    c.append(s.text(63.4 - len(f"{D['total']} contributions this year"), 11.3, f"{{h:{D['total']}}} {{d:contributions this year}}"))
 
     u = D["user"]
     rows = [
