@@ -50,6 +50,7 @@ ZINE = {
     "card-2048_cursed_edition": [(27, 3.9, "DEMOLITION", -0.03, 21, .56)],
     "card-avrora-input-macos": [(24, 3.9, "BRICK BY BRICK", 0.04, 8, .54)],
     "stats": [(24, 4.3, "WORK IN PROGRESS", -0.025, 17, .66)],
+    "resume": [(44, 16.4, "SITE PASS", -0.03, 11, .6)],
 }
 
 
@@ -703,6 +704,10 @@ def build_readme(cards):
 </p>
 
 <p align="center">
+  <img src="assets/resume.svg" width="100%" alt="crew file · Artur Yasaviev · resume">
+</p>
+
+<p align="center">
 {rows}
 </p>
 
@@ -786,6 +791,71 @@ def build_stats(D):
     s.render("".join(c), OUT / "stats.svg", s.stickers("stats", 1.3))
 
 
+# ---------------------------------------------------------------- резюме
+def build_resume(D):
+    COLS, ROWS = 100, 29
+    s = Screen(COLS, ROWS)
+    c = []
+    c.append(s.bar(0, "{k:≡ S-06}   {k:P}ersonnel file  {k:C}rew  {k:S}kills", "{k:ituk06}@github  P4"))
+
+    crew = [
+        "{d:name}      {h:Artur Yasaviev}",
+        "{d:roles}     {a:▸} {h:Python Backend Developer}",
+        "           {a:▸} {h:ML Engineer / Data Scientist}",
+        "           {a:▸} {h:Data Science intern}",
+        None,
+        "{d:work}      Python dev, commercial · {h:Mar 2025 → now}",
+        "{d:study}     RTU MIREA · software engineering · {h:2028}",
+        "{d:school}    Yandex School of Data Analysis · {h:now}",
+        "{d:city}      Moscow",
+        "{d:langs}     English {h:B2} · Chinese {h:HSK 1}",
+        None,
+        "{d:telegram}  {h:@behet1e}   {d:kaggle} {h:arturya}",
+    ]
+    skills = [
+        "{a:▪} {h:Backend}  Python · FastAPI · gRPC",
+        "           aiogram 3 · SQLAlchemy",
+        "{a:▪} {h:Queues}   Celery · Redis",
+        "{a:▪} {h:Data}     SQL · PostgreSQL · pandas",
+        "{a:▪} {h:ML}       classification · clustering",
+        "{a:▪} {h:LLM}      RAG · BM25 · RRF · Qdrant",
+        "           embeddings · reranking",
+        "{a:▪} {h:Infra}    Docker · Linux · Git · CI/CD",
+        "{a:▪} {h:Tests}    pytest · Locust",
+    ]
+    xp = [
+        "{h:PhotoGeneryAI}  {d:video generation backend}",
+        "  ML API · Redis + Celery queue · pytest",
+        "{h:PrivezKo}  {d:delivery service}",
+        "  pricing by zone/weight/size · PostgreSQL",
+        "  reports automated with pandas",
+        "{h:Ozon card builder}  {d:infographics}",
+        "  Ozon API + Photoshop API",
+    ]
+    wins = [
+        "{h:Барсер}  {a:[1st place]} {d:Innoglobalhack, BARS Group}",
+        "  support bot: topics, intents, RAG answers",
+        "  with citations · Telegram + Jira · FastAPI",
+        "{h:FastAPI Device Data Service}  {d:telemetry}",
+        None,
+        "{a:▪} {d:Young&&Yandex 2026} · finalist",
+        "{a:▪} {d:Alfa Future} · AI in fintech, Feb 2026",
+    ]
+    wins_ = [
+        (2, 2, 56, 15, "CREW FILE · ARTUR YASAVIEV", True, crew),
+        (60, 2, 38, 15, "TOOLS ON SITE", False, skills),
+    ]
+    wins_ = wins_[:2] + [
+        (2, 18, 48, 10, "EXPERIENCE · COMMERCIAL", False, xp),
+        (52, 18, 46, 10, "PROJECTS & SITE WINS", False, wins),
+    ]
+    for i, (x, y, w, h, title, active, body) in enumerate(wins_):
+        c.append(anim(s.window(x, y, w, h, title, body, active), .15 + i * .14))
+    c.append(s.bar(ROWS - 1, "{k:F4} Crew file", "S-06 · P4 amber · under construction"))
+    s.render("".join(c), OUT / "resume.svg", s.stickers("resume", 1.2))
+
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     cache = os.environ.get("LZ_CACHE")  # локально: LZ_CACHE=/tmp/lz.json, чтобы не жечь лимит API
@@ -798,3 +868,4 @@ if __name__ == "__main__":
     build_header(D)
     build_readme(build_cards(D))
     build_stats(D)
+    build_resume(D)

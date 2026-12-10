@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img src="assets/resume.svg" width="100%" alt="crew file · Artur Yasaviev · resume">
+</p>
+
+<p align="center">
   <a href="https://github.com/ituk06/Ramus_MacOS_DMG"><img src="assets/card-Ramus_MacOS_DMG.svg" width="49%" alt="ituk06/Ramus_MacOS_DMG"></a> <a href="https://github.com/ituk06/akemu"><img src="assets/card-akemu.svg" width="49%" alt="ituk06/akemu"></a>
   <a href="https://github.com/ituk06/CrewUp"><img src="assets/card-CrewUp.svg" width="49%" alt="ituk06/CrewUp"></a> <a href="https://github.com/ituk06/PrivezKo-Bot"><img src="assets/card-PrivezKo-Bot.svg" width="49%" alt="ituk06/PrivezKo-Bot"></a>
   <a href="https://github.com/ituk06/2048_cursed_edition"><img src="assets/card-2048_cursed_edition.svg" width="49%" alt="ituk06/2048_cursed_edition"></a> <a href="https://github.com/ituk06/avrora-input-macos"><img src="assets/card-avrora-input-macos.svg" width="49%" alt="ituk06/avrora-input-macos"></a>
