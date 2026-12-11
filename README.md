@@ -16,3 +16,4 @@
   <img src="assets/stats.svg" width="100%" alt="activity over the last year and counters">
 </p>
 
+<sub>screens are rendered daily from pinned repos by <a href="gen/build.py">gen/build.py</a> · fonts: PT Mono, Rubik Mono One and a zine set (OFL)</sub>
